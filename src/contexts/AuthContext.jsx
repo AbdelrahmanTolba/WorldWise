@@ -7,14 +7,18 @@ import {
   useState,
 } from "react";
 import {
+  GoogleAuthProvider,
   createUserWithEmailAndPassword,
   onAuthStateChanged,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
 } from "firebase/auth";
 import { auth } from "../../firebase/firebase";
 
 const AuthContext = createContext();
+
+const googleProvider = new GoogleAuthProvider();
 
 const AUTH_ERRORS = {
   "auth/invalid-email": "That email address does not look right.",
@@ -29,7 +33,15 @@ const AUTH_ERRORS = {
   "auth/too-many-requests": "Too many attempts. Wait a minute and try again.",
   "auth/network-request-failed": "Network error. Check your connection.",
   "auth/operation-not-allowed":
-    "Email and password sign-in is not enabled for this Firebase project yet.",
+    "That sign-in method is not enabled for this Firebase project yet.",
+  "auth/popup-closed-by-user": "Google sign-in was closed before it finished.",
+  "auth/cancelled-popup-request": "Google sign-in was cancelled.",
+  "auth/popup-blocked":
+    "Your browser blocked the Google sign-in window. Allow pop-ups and try again.",
+  "auth/unauthorized-domain":
+    "Google sign-in is not allowed on this domain yet. Add it under Authentication, Settings, Authorized domains.",
+  "auth/account-exists-with-different-credential":
+    "An account with that email already exists with a different sign-in method.",
 };
 
 function authErrorMessage(err) {
@@ -75,6 +87,17 @@ function AuthProvider({ children }) {
     }
   }, []);
 
+  const loginWithGoogle = useCallback(async function loginWithGoogle() {
+    setError("");
+    try {
+      await signInWithPopup(auth, googleProvider);
+      return true;
+    } catch (err) {
+      setError(authErrorMessage(err));
+      return false;
+    }
+  }, []);
+
   const logout = useCallback(async function logout() {
     setError("");
     try {
@@ -94,10 +117,11 @@ function AuthProvider({ children }) {
         clearError,
         login,
         signup,
+        loginWithGoogle,
         logout,
       };
     },
-    [user, isInitializing, error, clearError, login, signup, logout]
+    [user, isInitializing, error, clearError, login, signup, loginWithGoogle, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

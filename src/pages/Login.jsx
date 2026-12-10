@@ -11,7 +11,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
-  const { login, isAuth, error, clearError } = useAuth();
+  const { login, loginWithGoogle, isAuth, error, clearError } = useAuth();
 
   useEffect(
     function () {
@@ -32,6 +32,12 @@ export default function Login() {
     if (!email || !password) return;
     setIsSubmitting(true);
     await login(email.trim(), password);
+    setIsSubmitting(false);
+  }
+
+  async function handleGoogle() {
+    setIsSubmitting(true);
+    await loginWithGoogle();
     setIsSubmitting(false);
   }
 
@@ -74,6 +80,17 @@ export default function Login() {
             {isSubmitting ? "Signing in..." : "Login"}
           </Button>
         </div>
+
+        <p className={styles.divider}>or</p>
+
+        <button
+          type="button"
+          className={styles.google}
+          onClick={handleGoogle}
+          disabled={isSubmitting}
+        >
+          Continue with Google
+        </button>
 
         <p className={styles.switch}>
           No account yet? <Link to="/register">Create one</Link>

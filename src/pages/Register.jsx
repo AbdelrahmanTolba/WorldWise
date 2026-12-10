@@ -13,7 +13,7 @@ export default function Register() {
   const [localError, setLocalError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
-  const { signup, isAuth, error, clearError } = useAuth();
+  const { signup, loginWithGoogle, isAuth, error, clearError } = useAuth();
 
   useEffect(
     function () {
@@ -44,6 +44,13 @@ export default function Register() {
 
     setIsSubmitting(true);
     await signup(email.trim(), password);
+    setIsSubmitting(false);
+  }
+
+  async function handleGoogle() {
+    setLocalError("");
+    setIsSubmitting(true);
+    await loginWithGoogle();
     setIsSubmitting(false);
   }
 
@@ -100,6 +107,17 @@ export default function Register() {
             {isSubmitting ? "Creating account..." : "Create account"}
           </Button>
         </div>
+
+        <p className={styles.divider}>or</p>
+
+        <button
+          type="button"
+          className={styles.google}
+          onClick={handleGoogle}
+          disabled={isSubmitting}
+        >
+          Continue with Google
+        </button>
 
         <p className={styles.switch}>
           Already have an account? <Link to="/login">Sign in</Link>
