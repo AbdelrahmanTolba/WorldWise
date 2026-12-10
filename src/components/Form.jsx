@@ -9,6 +9,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import Button from "./Button";
 import Spinner from "./Spinner";
 import Message from "./Message";
+import ErrorMessage from "./ErrorMessage";
 import styles from "./Form.module.css";
 import BackButton from "./BackButton";
 import useUrlPosition from "../hooks/useUrlPosition";
@@ -75,8 +76,8 @@ function Form() {
       notes,
       position: { lat, lng },
     };
-    await createCity(newCity);
-    navigate("/app");
+    const created = await createCity(newCity);
+    if (created) navigate("/app");
   }
 
   if (isLoadingGeolocation) return <Spinner />;
@@ -89,6 +90,8 @@ function Form() {
       className={`${styles.form} ${isLoading ? styles.loading : ""}`}
       onSubmit={handleSubmit}
     >
+      <ErrorMessage />
+
       <div className={styles.row}>
         <label htmlFor="cityName">City name</label>
         <input

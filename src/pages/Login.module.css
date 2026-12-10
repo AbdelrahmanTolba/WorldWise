@@ -24,3 +24,55 @@
   flex-direction: column;
   gap: 0.5rem;
 }
+
+.error {
+  color: var(--color-brand--1);
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.switch {
+  font-size: 1.4rem;
+  color: var(--color-light--1);
+}
+
+.switch a {
+  color: var(--color-brand--2);
+  font-weight: 600;
+}
+
+.google {
+  width: 100%;
+  padding: 0.8rem 1.6rem;
+  border: 1px solid var(--color-light--3);
+  border-radius: 5px;
+  background-color: var(--color-light--2);
+  color: var(--color-dark--1);
+  font-family: inherit;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.google:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  color: var(--color-light--1);
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: var(--color-dark--0);
+}

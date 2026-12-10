@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { CitiesProvider } from "./contexts/CitiesContext";
-import { AuthProvider } from "./contexts/FakeAuthContext";
+import { AuthProvider } from "./contexts/AuthContext";
 import { lazy, Suspense } from "react";
 
 import CityList from "./components/CityList";
@@ -13,6 +13,7 @@ import ProtectedRoute from "./pages/ProtectedRoute";
 const AppLayout = lazy(() => import("./pages/AppLayout"));
 const Homepage = lazy(() => import("./pages/Homepage"));
 const Login = lazy(() => import("./pages/Login"));
+const Register = lazy(() => import("./pages/Register"));
 const PageNotFound = lazy(() => import("./pages/PageNotFound"));
 const Pricing = lazy(() => import("./pages/Pricing"));
 const Product = lazy(() => import("./pages/Product"));
@@ -28,6 +29,7 @@ function App() {
               <Route path="product" element={<Product />} />
               <Route path="pricing" element={<Pricing />} />
               <Route path="login" element={<Login />} />
+              <Route path="register" element={<Register />} />
               <Route
                 path="app"
                 element={

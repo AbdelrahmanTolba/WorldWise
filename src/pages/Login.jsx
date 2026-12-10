@@ -1,28 +1,46 @@
 import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import PageNav from "../components/PageNav";
 import Button from "../components/Button";
 import styles from "./Login.module.css";
 import "./../index.css";
-import { useAuth } from "../contexts/FakeAuthContext";
-import { useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
 
 export default function Login() {
-  // PRE-FILL FOR DEV PURPOSES
-  const [email, setEmail] = useState("A@example.com");
-  const [password, setPassword] = useState("A@example.com");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
-  const { login, isAuth } = useAuth();
+  const { login, loginWithGoogle, isAuth, error, clearError } = useAuth();
 
-  function handleSubmit(e) {
-    e.preventDefault();
-    if (email && password) login(email, password);
-  }
   useEffect(
     function () {
       if (isAuth) navigate("/app", { replace: true });
     },
     [isAuth, navigate]
   );
+
+  useEffect(
+    function () {
+      clearError();
+    },
+    [clearError]
+  );
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    if (!email || !password) return;
+    setIsSubmitting(true);
+    await login(email.trim(), password);
+    setIsSubmitting(false);
+  }
+
+  async function handleGoogle() {
+    setIsSubmitting(true);
+    await loginWithGoogle();
+    setIsSubmitting(false);
+  }
+
   return (
     <main className={styles.login}>
       <PageNav />
@@ -32,8 +50,10 @@ export default function Login() {
           <input
             type="email"
             id="email"
+            autoComplete="email"
             onChange={(e) => setEmail(e.target.value)}
             value={email}
+            required
           />
         </div>
 
@@ -42,14 +62,39 @@ export default function Login() {
           <input
             type="password"
             id="password"
+            autoComplete="current-password"
             onChange={(e) => setPassword(e.target.value)}
             value={password}
+            required
           />
         </div>
 
+        {error && (
+          <p className={styles.error} role="alert">
+            {error}
+          </p>
+        )}
+
         <div>
-          <Button type="primary"> login</Button>
+          <Button type="primary" disabled={isSubmitting}>
+            {isSubmitting ? "Signing in..." : "Login"}
+          </Button>
         </div>
+
+        <p className={styles.divider}>or</p>
+
+        <button
+          type="button"
+          className={styles.google}
+          onClick={handleGoogle}
+          disabled={isSubmitting}
+        >
+          Continue with Google
+        </button>
+
+        <p className={styles.switch}>
+          No account yet? <Link to="/register">Create one</Link>
+        </p>
       </form>
     </main>
   );
