@@ -24,3 +24,19 @@
   flex-direction: column;
   gap: 0.5rem;
 }
+
+.error {
+  color: var(--color-brand--1);
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.switch {
+  font-size: 1.4rem;
+  color: var(--color-light--1);
+}
+
+.switch a {
+  color: var(--color-brand--2);
+  font-weight: 600;
+}
