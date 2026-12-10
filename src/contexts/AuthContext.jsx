@@ -9,9 +9,11 @@ import {
 import {
   GoogleAuthProvider,
   createUserWithEmailAndPassword,
+  getRedirectResult,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
 } from "firebase/auth";
 import { auth } from "../../firebase/firebase";
@@ -40,9 +42,18 @@ const AUTH_ERRORS = {
     "Your browser blocked the Google sign-in window. Allow pop-ups and try again.",
   "auth/unauthorized-domain":
     "Google sign-in is not allowed on this domain yet. Add it under Authentication, Settings, Authorized domains.",
+  "auth/web-storage-unsupported":
+    "Your browser is blocking the storage sign-in needs. Allow cookies for this site and try again.",
   "auth/account-exists-with-different-credential":
     "An account with that email already exists with a different sign-in method.",
 };
+
+// Codes that mean a pop-up window could not be opened at all. These are the
+// only ones worth retrying as a full-page redirect.
+const POPUP_UNAVAILABLE_CODES = [
+  "auth/popup-blocked",
+  "auth/operation-not-supported-in-this-environment",
+];
 
 function authErrorMessage(err) {
   return AUTH_ERRORS[err?.code] ?? "Something went wrong. Please try again.";
@@ -54,6 +65,11 @@ function AuthProvider({ children }) {
   const [error, setError] = useState("");
 
   useEffect(function () {
+    // Completes a Google sign-in that came back from the redirect flow.
+    getRedirectResult(auth).catch(function (err) {
+      setError(authErrorMessage(err));
+    });
+
     const unsubscribe = onAuthStateChanged(auth, function (firebaseUser) {
       setUser(firebaseUser);
       setIsInitializing(false);
@@ -93,8 +109,24 @@ function AuthProvider({ children }) {
       await signInWithPopup(auth, googleProvider);
       return true;
     } catch (err) {
-      setError(authErrorMessage(err));
-      return false;
+      if (!POPUP_UNAVAILABLE_CODES.includes(err?.code)) {
+        setError(authErrorMessage(err));
+        return false;
+      }
+
+      // The pop-up could not open. The redirect flow finishes the same sign-in
+      // without one, so the user does not have to change browser settings.
+      try {
+        await signInWithRedirect(auth, googleProvider);
+        return true;
+      } catch (redirectErr) {
+        setError(
+          POPUP_UNAVAILABLE_CODES.includes(redirectErr?.code)
+            ? "Google sign-in could not start in this browser. Use email and password instead."
+            : authErrorMessage(redirectErr)
+        );
+        return false;
+      }
     }
   }, []);
 

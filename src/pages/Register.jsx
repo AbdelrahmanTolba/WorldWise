@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import PageNav from "../components/PageNav";
 import Button from "../components/Button";
+import GoogleMark from "../components/GoogleMark";
 import styles from "./Login.module.css";
 import "./../index.css";
 import { useAuth } from "../contexts/AuthContext";
@@ -116,7 +117,8 @@ export default function Register() {
           onClick={handleGoogle}
           disabled={isSubmitting}
         >
-          Continue with Google
+          <GoogleMark />
+          <span>Continue with Google</span>
         </button>
 
         <p className={styles.switch}>
